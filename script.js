@@ -1,197 +1,175 @@
-/* =========================
-   MENU MOBILE
-========================= */
+/* =====================================================
+   CONFIGURAÇÕES (mude aqui)
+===================================================== */
 
-const botaoMenu =
-    document.getElementById("botaoMenu");
+// Número do WhatsApp que recebe os pedidos (com 55 + DDD)
+const NUMERO_WHATSAPP = "5582981833162";
 
-const linksMenu =
-    document.getElementById("linksMenu");
+// Endereço da Central de Sistemas (área do cliente).
+// Enquanto estiver vazio, o botão "Área do cliente" fica escondido.
+// Exemplo: "https://seusite.com/central"
+const URL_CENTRAL = "";
 
+
+/* =====================================================
+   BOTÃO "ÁREA DO CLIENTE"
+===================================================== */
+
+const linkCentral = document.getElementById("linkCentral");
+
+if (linkCentral && URL_CENTRAL) {
+    linkCentral.href = URL_CENTRAL;
+    linkCentral.hidden = false;
+}
+
+
+/* =====================================================
+   MENU NO CELULAR
+===================================================== */
+
+const botaoMenu = document.getElementById("botaoMenu");
+const linksMenu = document.getElementById("linksMenu");
+
+function fecharMenu() {
+    linksMenu.classList.remove("ativo");
+    botaoMenu.setAttribute("aria-expanded", "false");
+}
 
 if (botaoMenu && linksMenu) {
 
-    botaoMenu.addEventListener("click", function() {
-
-        linksMenu.classList.toggle("ativo");
-
-        botaoMenu.classList.toggle("ativo");
-
-        const menuAberto =
-            linksMenu.classList.contains("ativo");
-
-        botaoMenu.setAttribute(
-            "aria-expanded",
-            menuAberto
-        );
-
+    botaoMenu.addEventListener("click", function () {
+        const aberto = linksMenu.classList.toggle("ativo");
+        botaoMenu.setAttribute("aria-expanded", aberto);
     });
 
+    // fecha o menu ao escolher um link
+    linksMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", fecharMenu);
+    });
 }
 
 
-/* =========================
-   IR PARA ORÇAMENTO
-========================= */
+/* =====================================================
+   ABAS DAS VITRINES (Por dentro e ERP)
+===================================================== */
 
-function irParaOrcamento() {
+document.querySelectorAll("[data-vitrine]").forEach(function (vitrine) {
 
-    document.getElementById("contato").scrollIntoView({
+    const abas = vitrine.querySelectorAll(".aba");
+    const paineis = vitrine.querySelectorAll(".painel");
 
-        behavior: "smooth"
+    abas.forEach(function (aba) {
 
-    });
+        aba.addEventListener("click", function () {
 
-}
-
-
-/* =========================
-   SELECIONAR SERVIÇO
-========================= */
-
-function selecionarServico(servicoEscolhido) {
-
-    const campoServico =
-        document.getElementById("servico");
-
-    const campoNome =
-        document.getElementById("nome");
-
-
-    campoServico.value =
-        servicoEscolhido;
-
-
-    document.getElementById("contato").scrollIntoView({
-
-        behavior: "smooth"
-
-    });
-
-
-    setTimeout(function() {
-
-        campoNome.focus();
-
-    }, 700);
-
-}
-
-
-/* =========================
-   ANIMAÇÃO DOS CARDS
-========================= */
-
-const elementosAnimados =
-    document.querySelectorAll(".animar");
-
-
-const observador =
-    new IntersectionObserver(
-
-        function(elementos) {
-
-            elementos.forEach(function(elemento) {
-
-                if (elemento.isIntersecting) {
-
-                    elemento.target.classList.add(
-                        "aparecer"
-                    );
-
-                }
-
+            abas.forEach(function (outra) {
+                outra.classList.remove("ativa");
+                outra.setAttribute("aria-selected", "false");
             });
 
-        },
+            paineis.forEach(function (painel) {
+                painel.classList.remove("ativo");
+            });
 
-        {
-            threshold: 0.2
-        }
+            aba.classList.add("ativa");
+            aba.setAttribute("aria-selected", "true");
 
-    );
+            const alvo = document.getElementById(aba.dataset.alvo);
 
-
-elementosAnimados.forEach(function(elemento) {
-
-    observador.observe(elemento);
-
+            if (alvo) {
+                alvo.classList.add("ativo");
+            }
+        });
+    });
 });
 
 
-/* =========================
+/* =====================================================
+   AMPLIAR IMAGENS
+===================================================== */
+
+const janelaAmpliada = document.getElementById("ampliada");
+
+if (janelaAmpliada) {
+
+    const imagemAmpliada = janelaAmpliada.querySelector("img");
+
+    document.querySelectorAll(".janela-ampliar img").forEach(function (imagem) {
+
+        imagem.addEventListener("click", function () {
+            imagemAmpliada.src = imagem.src;
+            imagemAmpliada.alt = imagem.alt;
+            janelaAmpliada.showModal();
+        });
+    });
+
+    // fecha no botão ou clicando fora da imagem
+    janelaAmpliada.addEventListener("click", function (evento) {
+        if (evento.target === janelaAmpliada ||
+            evento.target.classList.contains("ampliada-fechar")) {
+            janelaAmpliada.close();
+        }
+    });
+}
+
+
+/* =====================================================
+   ESCOLHER UM SISTEMA E IR PARA O CONTATO
+===================================================== */
+
+function selecionarSistema(nomeDoSistema) {
+
+    const campoSistema = document.getElementById("sistema");
+    const campoNome = document.getElementById("nome");
+
+    campoSistema.value = nomeDoSistema;
+
+    document.getElementById("contato").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    setTimeout(function () {
+        campoNome.focus({ preventScroll: true });
+    }, 700);
+}
+
+
+/* =====================================================
    FORMULÁRIO → WHATSAPP
-========================= */
+===================================================== */
 
-const formulario =
-    document.getElementById("formularioOrcamento");
+const formulario = document.getElementById("formularioOrcamento");
 
+if (formulario) {
 
-formulario.addEventListener(
-    "submit",
+    formulario.addEventListener("submit", function (evento) {
 
-    function(event) {
+        evento.preventDefault();
 
-        event.preventDefault();
+        const nome = document.getElementById("nome").value.trim();
+        const telefone = document.getElementById("telefone").value.trim();
+        const empresa = document.getElementById("empresa").value.trim();
+        const sistema = document.getElementById("sistema").value;
+        const mensagem = document.getElementById("mensagem").value.trim();
 
+        let texto = "*NOVO CONTATO PELO SITE DA RIVER TECH*\n\n";
 
-        const nome =
-            document.getElementById("nome").value;
+        texto += "*Nome:* " + nome + "\n";
+        texto += "*Telefone:* " + telefone + "\n";
 
-        const telefone =
-            document.getElementById("telefone").value;
+        if (empresa) {
+            texto += "*Empresa:* " + empresa + "\n";
+        }
 
-        const servico =
-            document.getElementById("servico").value;
+        texto += "*Sistema de interesse:* " + sistema + "\n";
 
-        const problema =
-            document.getElementById("problema").value;
+        if (mensagem) {
+            texto += "\n*O que quer resolver:*\n" + mensagem + "\n";
+        }
 
+        const link = "https://wa.me/" + NUMERO_WHATSAPP +
+            "?text=" + encodeURIComponent(texto);
 
-        /* COLOQUE SEU NÚMERO AQUI */
-
-        const numeroWhatsApp =
-            "5582981833162";
-
-
-        const mensagem =
-`🚀 *NOVA SOLICITAÇÃO DE ORÇAMENTO*
-
-━━━━━━━━━━━━━━━━
-
-🏢 *RIVER TECH*
-
-👤 *Cliente:* ${nome}
-
-📱 *Telefone:* ${telefone}
-
-🔧 *Serviço solicitado:*
-${servico}
-
-📝 *Descrição do problema:*
-${problema}
-
-━━━━━━━━━━━━━━━━
-
-📅 Solicitação enviada pelo site da River Tech.`;
-
-
-        const linkWhatsApp =
-
-            "https://wa.me/" +
-
-            numeroWhatsApp +
-
-            "?text=" +
-
-            encodeURIComponent(mensagem);
-
-
-        window.open(
-            linkWhatsApp,
-            "_blank"
-        );
-
-    }
-
-);
+        window.open(link, "_blank");
+    });
+}
